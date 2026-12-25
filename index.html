@@ -38,6 +38,12 @@ box-shadow:0 6px 16px rgba(0,0,0,.28);transition:transform .18s ease-out}
 color:#fff;font-weight:600;object-fit:cover}
 img.media,video.media{padding:0;display:block}
 .shots{display:grid;gap:16px}
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
+.thumbs button{padding:0;border:3px solid transparent;border-radius:6px;background:none;cursor:pointer;overflow:hidden}
+.thumbs button[aria-pressed=true]{border-color:var(--link)}
+.thumbs button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.thumbs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+#shot{object-fit:contain;background:#17231f}
 ul{margin:0 0 16px;padding-left:20px}
 .facts{color:var(--muted)}
 iframe{width:100%;height:190px;border:0;margin-top:20px}
@@ -68,8 +74,9 @@ iframe{width:100%;height:190px;border:0;margin-top:20px}
 
 <section class="game" id="card-to-conquer"><div class="wrap">
   <div>
-    <!-- Upload a screenshot named conquer.jpg next to this file and it appears here -->
-    <img class="media" src="conquer.jpg" alt="A battle in Card To Conquer" onerror="this.remove()">
+    <!-- Shows conquer_1 to conquer_12, stored next to this file as png, jpg, jpeg or webp -->
+    <a id="shot-link" href="#card-to-conquer"><img class="media" id="shot" alt="Card To Conquer screenshot 1"></a>
+    <div class="thumbs" id="thumbs"></div>
     <iframe src="https://store.steampowered.com/widget/2411190/" title="Card To Conquer on Steam" loading="lazy"></iframe>
   </div>
   <div>
@@ -134,5 +141,34 @@ iframe{width:100%;height:190px;border:0;margin-top:20px}
   </div>
 </div></section>
 </main>
+<script>
+// Screenshot gallery for Card To Conquer
+const COUNT = 12, TYPES = ["png", "jpg", "jpeg", "webp", "PNG", "JPG"];
+const shot = document.getElementById("shot"), link = document.getElementById("shot-link");
+const thumbs = document.getElementById("thumbs");
+function select(button) {
+  for (const b of thumbs.children) b.setAttribute("aria-pressed", b === button);
+  const img = button.firstChild;
+  shot.src = link.href = img.src;
+  shot.alt = img.alt;
+}
+for (let n = 1; n <= COUNT; n++) {
+  const button = document.createElement("button"), img = document.createElement("img");
+  let type = 0;
+  button.type = "button";
+  button.setAttribute("aria-pressed", "false");
+  img.alt = "Card To Conquer screenshot " + n;
+  img.onload = () => { if (n === 1) select(button); };
+  // Not found as this file type: try the next one, then give up on this picture
+  img.onerror = () => {
+    if (++type < TYPES.length) img.src = `conquer_${n}.${TYPES[type]}`;
+    else button.remove();
+  };
+  button.onclick = () => select(button);
+  img.src = `conquer_${n}.${TYPES[0]}`;
+  button.append(img);
+  thumbs.append(button);
+}
+</script>
 </body>
 </html>
